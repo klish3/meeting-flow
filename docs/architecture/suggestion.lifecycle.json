@@ -7,8 +7,8 @@
     "quality_profile": "showcase",
     "locale": "en",
     "repository": {
-      "url": "https://github.com/tawandaEsure/meetingflow-poc.git",
-      "link_mode": "local-only",
+      "url": "https://github.com/klish3/meeting-flow.git",
+      "link_mode": "web",
       "revision": "ad0289e73caec7efe038c5343204ac87906e4723"
     }
   },
