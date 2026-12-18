@@ -9,3 +9,8 @@ dist/
 !.env.example
 .DS_Store
 coverage/
+# archify delivery receipts (contain local absolute paths)
+docs/architecture/*.finalize*.json
+docs/architecture/*.browser-check.json
+docs/architecture/*.delivery.json
+docs/architecture/review-*/

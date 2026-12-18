@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "MeetingFlow POC \u2014 system overview",
+    "output": "docs/architecture/overview.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/tawandaEsure/meetingflow-poc.git",
+      "link_mode": "local-only",
+      "revision": "ad0289e73caec7efe038c5343204ac87906e4723"
+    }
+  },
+  "components": [
+    {
+      "id": "adviser",
+      "type": "external",
+      "label": "Adviser / Compliance",
+      "sublabel": "browser, demo token",
+      "explanation": "Advisers act only on their own clients. Compliance reads every client and the firm-wide audit log but cannot approve or sync.",
+      "sources": [
+        {
+          "path": "shared/seed.json",
+          "line": 7,
+          "end_line": 12
+        }
+      ],
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Review UI",
+      "sublabel": "Vue 3 + Vite :5173",
+      "explanation": "Shows current vs proposed values, evidence quotes, issue chips, approve/edit/reject, per-row sync outcomes, fault injection and the audit chain status. Can target either back end.",
+      "sources": [
+        {
+          "path": "frontend/src/api.ts",
+          "line": 160,
+          "end_line": 190
+        },
+        {
+          "path": "frontend/src/components/ReviewView.vue"
+        }
+      ],
+      "pos": [
+        320,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "HTTP API",
+      "sublabel": "FastAPI :8000",
+      "explanation": "Thin routers: parse requests with Pydantic, call a service, map errors to {error:{code,message}}. The Node twin on :8001 implements the same contract with Express + zod.",
+      "sources": [
+        {
+          "path": "backend-python/app/api/routes.py",
+          "line": 75,
+          "end_line": 127
+        },
+        {
+          "path": "backend-python/app/main.py",
+          "line": 38,
+          "end_line": 91
+        }
+      ],
+      "pos": [
+        600,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth + policy",
+      "sublabel": "firm_id from token only",
+      "tag": "404 / 403",
+      "explanation": "Resolves the bearer token to a principal. Records outside the caller's firm or adviser scope return 404 so existence is not leaked; role-forbidden writes return 403.",
+      "sources": [
+        {
+          "path": "backend-python/app/auth.py",
+          "line": 25,
+          "end_line": 63
+        },
+        {
+          "path": "backend-python/app/services/access.py",
+          "line": 14,
+          "end_line": 25
+        }
+      ],
+      "pos": [
+        600,
+        460
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Meeting services",
+      "sublabel": "create, decide, sync",
+      "sources": [
+        {
+          "path": "backend-python/app/services/meetings.py",
+          "line": 19,
+          "end_line": 106
+        },
+        {
+          "path": "backend-python/app/services/decisions.py",
+          "line": 35,
+          "end_line": 110
+        },
+        {
+          "path": "backend-python/app/services/sync.py",
+          "line": 29,
+          "end_line": 101
+        }
+      ],
+      "pos": [
+        840,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "extractor",
+      "type": "backend",
+      "label": "Extractor",
+      "sublabel": "mock rules (default) or Claude",
+      "explanation": "Returns raw proposals only. It never writes to the CRM. On any error the meeting becomes extraction_failed with no suggestions.",
+      "sources": [
+        {
+          "path": "backend-python/app/extraction/mock.py",
+          "line": 85,
+          "end_line": 114
+        },
+        {
+          "path": "backend-python/app/extraction/claude.py",
+          "line": 100,
+          "end_line": 166
+        }
+      ],
+      "pos": [
+        830,
+        170
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "cloud",
+      "label": "Claude API",
+      "sublabel": "claude-opus-5-5",
+      "tag": "EXTRACTOR=claude",
+      "explanation": "Optional. Structured outputs constrain the reply to the proposal schema; the transcript is wrapped in tags and treated as untrusted data; refusal and max_tokens stop reasons raise.",
+      "sources": [
+        {
+          "path": "backend-python/app/extraction/claude.py",
+          "line": 24,
+          "end_line": 45
+        },
+        {
+          "path": "backend-python/app/extraction/claude.py",
+          "line": 123,
+          "end_line": 146
+        }
+      ],
+      "pos": [
+        845,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "validate",
+      "type": "security",
+      "label": "Validation gate",
+      "sublabel": "enum, type, range, evidence",
+      "tag": "blocks approve",
+      "explanation": "Runs on every extractor proposal and every adviser edit. Blocks placeholders in picklists (\"TBC\"), evidence quotes not found in the transcript, wrong types and out-of-range numbers.",
+      "sources": [
+        {
+          "path": "backend-python/app/extraction/validate.py",
+          "line": 33,
+          "end_line": 119
+        }
+      ],
+      "pos": [
+        1060,
+        170
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "repos",
+      "type": "database",
+      "label": "Repositories",
+      "sublabel": "in-memory, keyed by firm_id",
+      "explanation": "Every read and write takes firm_id first, so tenant scoping is structural. A MongoDB repository would slot in behind the same interface.",
+      "sources": [
+        {
+          "path": "backend-python/app/repo/memory.py",
+          "line": 54,
+          "end_line": 108
+        }
+      ],
+      "pos": [
+        790,
+        460
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "crm",
+      "type": "external",
+      "label": "Mock CRM",
+      "sublabel": "Xplan-like, not ours",
+      "tag": "faults injectable",
+      "explanation": "Per-field versions (optimistic concurrency), idempotency keys, and injectable 429, 500 and conflict faults.",
+      "sources": [
+        {
+          "path": "backend-python/app/crm/mock_crm.py",
+          "line": 70,
+          "end_line": 108
+        }
+      ],
+      "pos": [
+        1300,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "Audit log",
+      "sublabel": "append-only, SHA-256 chain",
+      "explanation": "One chain per firm. Sensitive field values are recorded as [redacted]. Compliance can recompute the chain.",
+      "sources": [
+        {
+          "path": "backend-python/app/audit.py",
+          "line": 31,
+          "end_line": 91
+        }
+      ],
+      "pos": [
+        985,
+        460
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "contract",
+      "type": "external",
+      "label": "Contract tests",
+      "sublabel": "174 black-box HTTP tests",
+      "explanation": "Written from SPEC.md only, by an agent that never saw either implementation. Both back ends must pass the same suite.",
+      "sources": [
+        {
+          "path": "contract-tests/api.mjs",
+          "line": 1,
+          "end_line": 60
+        },
+        {
+          "path": "contract-tests/02-tenant-isolation.test.mjs",
+          "line": 1,
+          "end_line": 40
+        }
+      ],
+      "pos": [
+        320,
+        150
+      ],
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Back end (Python :8000; Node twin :8001)",
+      "wraps": [
+        "api",
+        "auth",
+        "services",
+        "extractor",
+        "validate",
+        "repos",
+        "audit"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "adviser-ui",
+      "from": "adviser",
+      "to": "ui",
+      "label": "review, approve"
+    },
+    {
+      "id": "ui-api",
+      "from": "ui",
+      "to": "api",
+      "label": "JSON + Bearer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-auth",
+      "from": "api",
+      "to": "auth",
+      "label": "principal",
+      "variant": "security"
+    },
+    {
+      "id": "api-services",
+      "from": "api",
+      "to": "services",
+      "label": "use case",
+      "variant": "emphasis"
+    },
+    {
+      "id": "services-extractor",
+      "from": "services",
+      "to": "extractor",
+      "label": "extract"
+    },
+    {
+      "id": "extractor-claude",
+      "from": "extractor",
+      "to": "claude",
+      "label": "if EXTRACTOR=claude",
+      "variant": "dashed"
+    },
+    {
+      "id": "services-validate",
+      "from": "services",
+      "to": "validate",
+      "label": "every proposal",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "services-repos",
+      "from": "services",
+      "to": "repos",
+      "label": "by firm_id"
+    },
+    {
+      "id": "services-crm",
+      "from": "services",
+      "to": "crm",
+      "label": "approved only",
+      "variant": "emphasis"
+    },
+    {
+      "id": "services-audit",
+      "from": "services",
+      "to": "audit",
+      "label": "append"
+    },
+    {
+      "id": "contract-api",
+      "from": "contract",
+      "to": "api",
+      "label": "BASE_URL",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Trust boundaries",
+      "items": [
+        "firm_id comes only from the token",
+        "Other firm or adviser: 404, wrong role: 403",
+        "Transcript and model output are untrusted"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No silent failure",
+      "items": [
+        "Extractor error: extraction_failed, no suggestions",
+        "CRM 429/5xx: 3 attempts, then failed",
+        "Version mismatch: conflict, never overwrite"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Mocked in this POC",
+      "items": [
+        "Audio and transcription",
+        "Real CRM API and SSO",
+        "Persistence and background workers"
+      ]
+    }
+  ]
+}

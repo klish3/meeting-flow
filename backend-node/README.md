@@ -57,23 +57,19 @@ credentials. Claude's output goes through the same validation as the mock's.
 
 | Node (`src/…`) | Python (`backend-python/app/…`) | Role |
 | --- | --- | --- |
-| `main.ts` | `main.py` | app factory (`createApp`) + listen |
+| `main.ts` | `main.py` | app factory + listen, CORS, error mapping |
 | `config.ts` | `config.py` | env settings, loads `../shared` |
-| `models.ts` | `models.py` | domain types (Pydantic models in Python) |
-| `errors.ts` | `errors.py` | `AppError` → `{error:{code,message}}` |
-| `auth.ts` | `auth.py` | `Principal`, token lookup, `canViewClient` / `canDecide` / `canViewFirmAudit` |
-| `api/schemas.ts` | `api/schemas.py` | request bodies: zod here, Pydantic there |
-| `api/middleware.ts` | `api/deps.py` + exception handlers | CORS, auth dependency, request log, error mapping |
-| `api/health.ts` | `api/health.py` | `/api/health`, `/api/me`, `/api/fields` |
-| `api/clients.ts` | `api/clients.py` | `/api/clients…` |
-| `api/meetings.ts` | `api/meetings.py` | meetings, decisions, sync, meeting audit |
-| `api/audit.ts` | `api/audit.py` | `/api/audit` (compliance) |
-| `api/dev.ts` | `api/dev.py` | `/api/dev/crm-faults`, `/api/dev/reset` |
-| `services/deps.ts` | `deps.py` | dependency bundle passed to use cases |
-| `services/meetings.ts` | `services/meetings.py` | create + extract, list, get |
+| `models.ts` | `domain.py` | domain types (Pydantic models in Python) |
+| `errors.ts` | `errors.py` | app errors → `{error:{code,message}}` |
+| `auth.ts` | `auth.py` | `Principal`, token lookup, policy functions |
+| `api/schemas.ts` | request models at the top of `api/routes.py` | request bodies: zod here, Pydantic there |
+| `api/middleware.ts` | `api/deps.py` + handlers in `main.py` | auth dependency, request log, CORS, errors |
+| `api/health.ts`, `api/clients.ts`, `api/meetings.ts`, `api/audit.ts`, `api/dev.ts` | `api/routes.py` (one router + `dev_router`) | HTTP routes |
+| `services/deps.ts` | `container.py` + `services/access.py` | dependency bundle; visible-client/meeting loaders |
+| `services/meetings.ts` | `services/meetings.py` (+ `services/clients.py`) | create + extract, list, get |
 | `services/decisions.ts` | `services/decisions.py` | approve / edit / reject |
 | `services/sync.ts` | `services/sync.py` | CRM push with versions, idempotency, retries |
-| `services/audit.ts` | `services/audit.py` | read audit, `chain_valid` |
+| `services/audit.ts` | `services/audit_reading.py` | read audit, `chain_valid` |
 | `extraction/base.ts` | `extraction/base.py` | `Extractor` interface, `RawProposal` |
 | `extraction/mock.ts` | `extraction/mock.py` | SPEC Appendix A rules |
 | `extraction/claude.ts` | `extraction/claude.py` | Anthropic SDK extractor |
@@ -81,10 +77,8 @@ credentials. Claude's output goes through the same validation as the mock's.
 | `crm/base.ts` | `crm/base.py` | `CrmAdapter` interface + error types |
 | `crm/mockCrm.ts` | `crm/mock_crm.py` | per-field versions, idempotency, fault modes |
 | `repo/memory.ts` | `repo/memory.py` | in-memory repos; `firmId` is always the first arg |
-| `audit.ts` | `audit.py` | hash chain; `canonicalJson` is byte-identical to `json.dumps(sort_keys=True, separators=(",",":"))` |
+| `audit.ts` | `audit.py` | hash chain; canonical JSON per SPEC §8 (`ensure_ascii=False`) |
 | `logging.ts` | `logging.py` | JSON logger + `redact()` |
-
-The Python file names are the expected parallel layout. Adjust if `backend-python` differs.
 
 ## Notes and non-goals
 

@@ -27,7 +27,7 @@ shared/            field catalog, seed data, demo transcripts (one source of tru
 backend-python/    FastAPI + Pydantic v2, port 8000
 backend-node/      TypeScript + Express + zod, port 8001, same contract and module layout
 frontend/          Vue 3 + Vite + TypeScript, port 5173, switch between back ends
-contract-tests/    173 black-box HTTP tests written from SPEC.md only; both back ends pass
+contract-tests/    174 black-box HTTP tests written from SPEC.md only; both back ends pass
 docs/architecture/ archify diagrams of the system
 ```
 

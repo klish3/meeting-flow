@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Meeting to CRM \u2014 extract, approve, sync",
+    "output": "docs/architecture/meeting-to-crm.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/tawandaEsure/meetingflow-poc.git",
+      "link_mode": "local-only",
+      "revision": "ad0289e73caec7efe038c5343204ac87906e4723"
+    }
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Review UI",
+      "sublabel": "adviser",
+      "sources": [
+        {
+          "path": "frontend/src/api.ts",
+          "line": 160,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "security",
+      "label": "API + policy",
+      "sublabel": "routes, auth",
+      "sources": [
+        {
+          "path": "backend-python/app/api/routes.py",
+          "line": 75,
+          "end_line": 116
+        },
+        {
+          "path": "backend-python/app/auth.py",
+          "line": 39,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "type": "backend",
+      "label": "Services",
+      "sublabel": "meetings, decisions, sync",
+      "sources": [
+        {
+          "path": "backend-python/app/services/meetings.py",
+          "line": 19,
+          "end_line": 106
+        },
+        {
+          "path": "backend-python/app/services/decisions.py",
+          "line": 56,
+          "end_line": 78
+        },
+        {
+          "path": "backend-python/app/services/sync.py",
+          "line": 29,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "ext",
+      "type": "backend",
+      "label": "Extractor",
+      "sublabel": "mock or Claude",
+      "sources": [
+        {
+          "path": "backend-python/app/extraction/mock.py",
+          "line": 85,
+          "end_line": 114
+        },
+        {
+          "path": "backend-python/app/extraction/validate.py",
+          "line": 96,
+          "end_line": 114
+        }
+      ]
+    },
+    {
+      "id": "crm",
+      "type": "external",
+      "label": "Mock CRM",
+      "sublabel": "per-field versions",
+      "sources": [
+        {
+          "path": "backend-python/app/crm/mock_crm.py",
+          "line": 61,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "Audit log",
+      "sublabel": "hash chain",
+      "sources": [
+        {
+          "path": "backend-python/app/audit.py",
+          "line": 52,
+          "end_line": 91
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 482,
+      "label": "1. Extract (POST /api/meetings)"
+    },
+    {
+      "from": 492,
+      "to": 600,
+      "label": "2. Adviser decides each change"
+    },
+    {
+      "from": 610,
+      "to": 840,
+      "label": "3. Sync approved changes"
+    }
+  ],
+  "messages": [
+    {
+      "id": "create",
+      "from": "ui",
+      "to": "api",
+      "y": 165,
+      "label": "POST meeting + transcript",
+      "variant": "emphasis"
+    },
+    {
+      "id": "create-svc",
+      "from": "api",
+      "to": "svc",
+      "y": 193,
+      "label": "create_meeting(principal)",
+      "variant": "security",
+      "note": "client not visible \u2192 404; compliance \u2192 403"
+    },
+    {
+      "id": "created",
+      "from": "svc",
+      "to": "audit",
+      "y": 245,
+      "label": "meeting.created",
+      "variant": "dashed"
+    },
+    {
+      "id": "read-crm",
+      "from": "svc",
+      "to": "crm",
+      "y": 273,
+      "label": "get_record",
+      "variant": "default"
+    },
+    {
+      "id": "crm-values",
+      "from": "crm",
+      "to": "svc",
+      "y": 301,
+      "label": "values + field versions",
+      "variant": "return"
+    },
+    {
+      "id": "extract",
+      "from": "svc",
+      "to": "ext",
+      "y": 329,
+      "label": "extract(transcript, catalog)",
+      "variant": "default"
+    },
+    {
+      "id": "proposals",
+      "from": "ext",
+      "to": "svc",
+      "y": 357,
+      "label": "raw proposals",
+      "variant": "return",
+      "note": "validate each: enum, type, range, evidence found in transcript"
+    },
+    {
+      "id": "extracted",
+      "from": "svc",
+      "to": "audit",
+      "y": 414,
+      "label": "extraction.completed",
+      "variant": "dashed"
+    },
+    {
+      "id": "meeting-back",
+      "from": "svc",
+      "to": "api",
+      "y": 442,
+      "label": "suggestions + issues",
+      "variant": "return"
+    },
+    {
+      "id": "in-review",
+      "from": "api",
+      "to": "ui",
+      "y": 470,
+      "label": "201 in_review",
+      "variant": "return"
+    },
+    {
+      "id": "approve",
+      "from": "ui",
+      "to": "api",
+      "y": 505,
+      "label": "POST decision: approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "decide",
+      "from": "api",
+      "to": "svc",
+      "y": 533,
+      "label": "decide",
+      "variant": "default",
+      "note": "re-validates; a block issue \u2192 409, nothing changes"
+    },
+    {
+      "id": "approved",
+      "from": "svc",
+      "to": "audit",
+      "y": 588,
+      "label": "suggestion.approved",
+      "variant": "dashed"
+    },
+    {
+      "id": "sync",
+      "from": "ui",
+      "to": "api",
+      "y": 622,
+      "label": "POST sync",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sync-svc",
+      "from": "api",
+      "to": "svc",
+      "y": 650,
+      "label": "sync_meeting",
+      "variant": "default"
+    },
+    {
+      "id": "write",
+      "from": "svc",
+      "to": "crm",
+      "y": 678,
+      "label": "update_field(expected_version, key)",
+      "variant": "emphasis",
+      "note": "429 / 500 retried, at most 3 attempts"
+    },
+    {
+      "id": "outcome",
+      "from": "crm",
+      "to": "svc",
+      "y": 740,
+      "label": "ok | conflict | error",
+      "variant": "return"
+    },
+    {
+      "id": "sync-audit",
+      "from": "svc",
+      "to": "audit",
+      "y": 768,
+      "label": "sync.synced / conflict / failed",
+      "variant": "dashed"
+    },
+    {
+      "id": "results",
+      "from": "svc",
+      "to": "api",
+      "y": 796,
+      "label": "per-row results",
+      "variant": "return"
+    },
+    {
+      "id": "shown",
+      "from": "api",
+      "to": "ui",
+      "y": 824,
+      "label": "200 outcome per row",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "api",
+      "from": 165,
+      "to": 470,
+      "type": "security"
+    },
+    {
+      "participant": "svc",
+      "from": 193,
+      "to": 442,
+      "type": "backend"
+    },
+    {
+      "participant": "ext",
+      "from": 329,
+      "to": 357,
+      "type": "backend"
+    },
+    {
+      "participant": "api",
+      "from": 505,
+      "to": 595,
+      "type": "security"
+    },
+    {
+      "participant": "api",
+      "from": 622,
+      "to": 824,
+      "type": "security"
+    },
+    {
+      "participant": "svc",
+      "from": 650,
+      "to": 796,
+      "type": "backend"
+    },
+    {
+      "participant": "crm",
+      "from": 678,
+      "to": 740,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Gates",
+      "items": [
+        "Policy before any read: 404 hides other firms",
+        "Validation before an adviser can approve",
+        "Approval before anything reaches the CRM"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "CRM we don't control",
+      "items": [
+        "expected_version per field: conflict, not overwrite",
+        "Idempotency key meeting:suggestion",
+        "Retryable errors bounded, then failed"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Known POC limits",
+      "items": [
+        "Extraction is synchronous inside the request",
+        "Production: queue + worker + outbox"
+      ]
+    }
+  ]
+}
