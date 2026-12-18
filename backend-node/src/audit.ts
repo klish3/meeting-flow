@@ -21,16 +21,14 @@ function cmpCodePoints(a: string, b: string): number {
 }
 
 function encodeString(s: string): string {
-  // JSON.stringify escapes ", \, and control chars (lowercase \u00xx, same as Python).
-  // Python's ensure_ascii=True additionally escapes everything outside 0x20..0x7e as \uxxxx
-  // (lowercase hex, UTF-16 surrogate pairs for astral chars). JS strings are UTF-16 code
-  // units already, so escaping each unit >= 0x7f gives identical bytes.
-  return JSON.stringify(s).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  // SPEC 8: non-ASCII is NOT escaped. JSON.stringify escapes only ", \ and control chars,
+  // the same bytes as Python json.dumps(..., ensure_ascii=False).
+  return JSON.stringify(s);
 }
 
 /**
- * Canonical JSON: recursively sorted keys, no whitespace, non-ASCII escaped.
- * Byte-identical to Python json.dumps(obj, sort_keys=True, separators=(",", ":")) for JSON data
+ * Canonical JSON: recursively sorted keys, no whitespace, non-ASCII not escaped.
+ * Byte-identical to Python json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) for JSON data
  * (strings, ints, bools, null, lists, dicts). Caveat: Python renders float 1.0 as "1.0"; JS has
  * no int/float distinction and renders "1". Values that round-trip through JSON parse the same.
  */

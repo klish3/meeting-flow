@@ -183,7 +183,7 @@ Validation (section 6) runs on **both** extractors' output. The LLM is not trust
 - Secrets only from environment variables; nothing secret in `shared/` except the clearly-labelled demo tokens.
 - Logging: structured JSON lines. A redaction function removes `Authorization` headers, anything matching `sk-ant-[A-Za-z0-9_-]+`, bearer tokens, and the **values** of sensitive fields. Never log transcripts (log length and a hash instead). Unit-test the redactor.
 - Request size limit on transcript (50,000 chars). No `eval`, no shell-outs.
-- Audit log: each event's `hash = sha256(prev_hash + canonical_json(event_without_hash))`, `prev_hash` of the first event per firm is `"0"*64`. Canonical JSON = keys sorted, no whitespace (`separators=(",", ":")` in Python; a stable stringify in Node). `chain_valid` recomputes the chain.
+- Audit log: each event's `hash = sha256(prev_hash + canonical_json(event_without_hash))`, `prev_hash` of the first event per firm is `"0"*64`. Canonical JSON = keys sorted, no whitespace, UTF-8, non-ASCII characters **not** escaped, optional fields present as `null`, integral numbers written without a decimal point (`json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` in Python; recursive sorted `JSON.stringify` in Node). The hashed object is exactly the event the API returns, minus `hash`. `chain_valid` recomputes the chain.
 
 Audit actions: `meeting.created`, `extraction.completed`, `extraction.failed`, `extraction.dropped`, `suggestion.approved`, `suggestion.edited`, `suggestion.rejected`, `sync.synced`, `sync.conflict`, `sync.failed`, `dev.crm_faults`. `detail` holds before/after values except for sensitive fields, where it records `"[redacted]"`.
 

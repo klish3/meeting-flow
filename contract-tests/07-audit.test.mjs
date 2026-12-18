@@ -117,6 +117,20 @@ describe('7. Audit', () => {
     }
   });
 
+  test('hash chain recomputes with non-ASCII values (canonical JSON does not escape non-ASCII, SPEC 8)', async () => {
+    const m = await createMeeting(alice, 'c_sarah', TRANSCRIPTS.sarah);
+    await decideOk(alice, m.id, suggestion(m, 'occupation').id, { decision: 'edit', value: 'Café owner — Zoë & Co' });
+    const { events, chain_valid } = await firmAudit();
+    assert.equal(chain_valid, true);
+    const edited = events.find((e) => e.action === 'suggestion.edited');
+    assert.ok(edited, 'suggestion.edited event present');
+    assert.ok(JSON.stringify(edited.detail).includes('Café owner — Zoë & Co'), 'edited value recorded');
+    for (const e of events) {
+      const { hash, ...rest } = e;
+      assert.equal(hash, sha256Hex(e.prev_hash + canonicalJson(rest)), `hash mismatch for seq ${e.seq} (${e.action})`);
+    }
+  });
+
   test('sensitive values never appear in audit; "[redacted]" recorded instead (health_notes)', async () => {
     const m = await createMeeting(alice, 'c_sarah', TRANSCRIPTS.sarah);
     const health = suggestion(m, 'health_notes');

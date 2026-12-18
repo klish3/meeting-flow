@@ -3,13 +3,13 @@ import { AuditLog, canonicalJson, GENESIS_HASH, verifyChain } from "../src/audit
 import { AuditRepo } from "../src/repo/memory";
 
 describe("canonicalJson", () => {
-  it("matches Python json.dumps(sort_keys=True, separators=(',',':'))", () => {
-    // Expected strings produced by CPython 3 json.dumps for the same data.
+  it("matches Python json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=False)", () => {
+    // Expected strings produced by CPython 3.12 json.dumps for the same data (SPEC 8: non-ASCII not escaped).
     expect(canonicalJson({ b: 1, a: [true, null, "x"], c: { z: 0.5, y: "q\"\\\n" } })).toBe(
       '{"a":[true,null,"x"],"b":1,"c":{"y":"q\\"\\\\\\n","z":0.5}}',
     );
     expect(canonicalJson({ name: "Zoë £5 — ok", emoji: "😀", del: "\u007f" })).toBe(
-      '{"del":"\\u007f","emoji":"\\ud83d\\ude00","name":"Zo\\u00eb \\u00a35 \\u2014 ok"}',
+      '{"del":"\u007f","emoji":"😀","name":"Zoë £5 — ok"}',
     );
   });
 });
