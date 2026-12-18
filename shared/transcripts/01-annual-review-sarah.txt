@@ -1,0 +1,22 @@
+[00:00] Adviser (Alice): Thanks for coming in, Sarah. As usual I'm recording this so I can write up the notes, is that still OK?
+[00:06] Client (Sarah): Yes, that's fine.
+[00:10] Adviser (Alice): Great. Let's start with what's changed since last year.
+[00:14] Client (Sarah): Quite a lot actually. I got promoted in September, so I'm now Director of Operations.
+[00:21] Adviser (Alice): Congratulations. Has the salary changed with that?
+[00:24] Client (Sarah): Yes, my salary is now 88,000 a year before tax.
+[00:31] Adviser (Alice): And at home, still the same?
+[00:34] Client (Sarah): We had our second child in March, so two children now.
+[00:40] Adviser (Alice): Lovely news. Did you get round to doing a will after we talked last time?
+[00:44] Client (Sarah): We finally signed our wills in June, both of us.
+[00:50] Adviser (Alice): Good. Outgoings?
+[00:53] Client (Sarah): Childcare has pushed things up, I'd say our essential spending is about 3,400 a month now.
+[01:02] Adviser (Alice): And retirement, are you still thinking 65?
+[01:06] Client (Sarah): Honestly I'm not sure, maybe 60, maybe 62, it depends on the kids.
+[01:14] Adviser (Alice): Understood. How are you feeling about investment risk?
+[01:18] Client (Sarah): Same as before really, I'm comfortable with a balanced approach.
+[01:24] Adviser (Alice): Anything on the health side I should know about for the protection review?
+[01:29] Client (Sarah): I was diagnosed with type 2 diabetes in the summer, it's managed with tablets.
+[01:36] Adviser (Alice): Thanks for telling me, that matters for the life cover. Still not smoking?
+[01:40] Client (Sarah): Never have.
+[01:43] Adviser (Alice): Let's book the next review for the 14th of January 2028.
+[01:48] Client (Sarah): Perfect.

@@ -1,0 +1,11 @@
+{
+  "name": "meetingflow-contract-tests",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Black-box HTTP contract tests for the MeetingFlow POC back ends (written from SPEC.md only).",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 ."
+  }
+}

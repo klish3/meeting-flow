@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "fields": [
+    { "key": "marital_status", "label": "Marital status", "section": "Personal", "type": "enum",
+      "options": ["Single", "Married", "Civil Partnership", "Divorced", "Widowed", "Separated"] },
+    { "key": "number_of_dependants", "label": "Number of dependants", "section": "Personal", "type": "number", "min": 0, "max": 20, "integer": true },
+    { "key": "employment_status", "label": "Employment status", "section": "Employment", "type": "enum",
+      "options": ["Employed", "Self-Employed", "Company Director", "Retired", "Not Working"] },
+    { "key": "occupation", "label": "Occupation", "section": "Employment", "type": "string" },
+    { "key": "gross_annual_income", "label": "Gross annual income (GBP)", "section": "Income & expenditure", "type": "number", "min": 0, "max": 100000000 },
+    { "key": "monthly_essential_expenditure", "label": "Monthly essential expenditure (GBP)", "section": "Income & expenditure", "type": "number", "min": 0, "max": 10000000 },
+    { "key": "target_retirement_age", "label": "Target retirement age", "section": "Objectives", "type": "number", "min": 50, "max": 80, "integer": true },
+    { "key": "attitude_to_risk", "label": "Attitude to risk", "section": "Risk", "type": "enum",
+      "options": ["Cautious", "Moderately Cautious", "Balanced", "Moderately Adventurous", "Adventurous"] },
+    { "key": "capacity_for_loss", "label": "Capacity for loss", "section": "Risk", "type": "enum",
+      "options": ["Low", "Medium", "High"] },
+    { "key": "total_pension_value", "label": "Total pension value (GBP)", "section": "Assets", "type": "number", "min": 0, "max": 1000000000 },
+    { "key": "cash_savings", "label": "Cash savings (GBP)", "section": "Assets", "type": "number", "min": 0, "max": 1000000000 },
+    { "key": "mortgage_outstanding", "label": "Mortgage outstanding (GBP)", "section": "Liabilities", "type": "number", "min": 0, "max": 100000000 },
+    { "key": "has_will", "label": "Has a will", "section": "Estate", "type": "boolean" },
+    { "key": "smoker", "label": "Smoker", "section": "Protection", "type": "boolean" },
+    { "key": "health_notes", "label": "Health notes", "section": "Protection", "type": "string", "sensitive": true },
+    { "key": "vulnerability_flag", "label": "Potential vulnerability", "section": "Vulnerability", "type": "boolean", "sensitive": true },
+    { "key": "vulnerability_notes", "label": "Vulnerability notes", "section": "Vulnerability", "type": "string", "sensitive": true },
+    { "key": "primary_objective", "label": "Primary objective", "section": "Objectives", "type": "string" },
+    { "key": "next_review_date", "label": "Next review date", "section": "Servicing", "type": "date" }
+  ]
+}

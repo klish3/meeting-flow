@@ -1,0 +1,49 @@
+{
+  "_comment": "Fictional demo data. Tokens are POC-only demo credentials, not secrets.",
+  "firms": [
+    { "id": "firm_amber", "name": "Amberfield Wealth (demo)" },
+    { "id": "firm_north", "name": "Northgate Advice (demo)" }
+  ],
+  "users": [
+    { "id": "u_alice", "firm_id": "firm_amber", "name": "Alice Hart", "role": "adviser", "token": "demo-alice" },
+    { "id": "u_bob", "firm_id": "firm_amber", "name": "Bob Mensah", "role": "adviser", "token": "demo-bob" },
+    { "id": "u_carol", "firm_id": "firm_amber", "name": "Carol Lindqvist", "role": "compliance", "token": "demo-carol" },
+    { "id": "u_dan", "firm_id": "firm_north", "name": "Dan Reyes", "role": "adviser", "token": "demo-dan" }
+  ],
+  "clients": [
+    { "id": "c_sarah", "firm_id": "firm_amber", "adviser_id": "u_alice", "name": "Sarah Mitchell", "crm_ref": "XP-10021" },
+    { "id": "c_james", "firm_id": "firm_amber", "adviser_id": "u_alice", "name": "James Okafor", "crm_ref": "XP-10022" },
+    { "id": "c_priya", "firm_id": "firm_amber", "adviser_id": "u_bob", "name": "Priya Shah", "crm_ref": "XP-10023" },
+    { "id": "c_tom", "firm_id": "firm_north", "adviser_id": "u_dan", "name": "Tom Reynolds", "crm_ref": "IO-55501" }
+  ],
+  "crm_records": [
+    { "firm_id": "firm_amber", "crm_ref": "XP-10021", "fields": {
+      "marital_status": "Married", "number_of_dependants": 1, "employment_status": "Employed",
+      "occupation": "Head of Operations", "gross_annual_income": 72000, "monthly_essential_expenditure": 2800,
+      "target_retirement_age": 65, "attitude_to_risk": "Balanced", "capacity_for_loss": "Medium",
+      "total_pension_value": 184000, "cash_savings": 22000, "mortgage_outstanding": 210000,
+      "has_will": false, "smoker": false, "health_notes": "", "vulnerability_flag": false, "vulnerability_notes": "",
+      "primary_objective": "Retire comfortably at 65", "next_review_date": "2027-01-15" } },
+    { "firm_id": "firm_amber", "crm_ref": "XP-10022", "fields": {
+      "marital_status": "Single", "number_of_dependants": 0, "employment_status": "Self-Employed",
+      "occupation": "Architect", "gross_annual_income": 95000, "monthly_essential_expenditure": 3100,
+      "target_retirement_age": 60, "attitude_to_risk": "Moderately Adventurous", "capacity_for_loss": "High",
+      "total_pension_value": 240000, "cash_savings": 41000, "mortgage_outstanding": 0,
+      "has_will": true, "smoker": false, "health_notes": "", "vulnerability_flag": false, "vulnerability_notes": "",
+      "primary_objective": "Build retirement fund", "next_review_date": "2027-03-01" } },
+    { "firm_id": "firm_amber", "crm_ref": "XP-10023", "fields": {
+      "marital_status": "Married", "number_of_dependants": 2, "employment_status": "Company Director",
+      "occupation": "Director, logistics firm", "gross_annual_income": 130000, "monthly_essential_expenditure": 4500,
+      "target_retirement_age": 62, "attitude_to_risk": "Balanced", "capacity_for_loss": "Medium",
+      "total_pension_value": 410000, "cash_savings": 60000, "mortgage_outstanding": 350000,
+      "has_will": true, "smoker": false, "health_notes": "", "vulnerability_flag": false, "vulnerability_notes": "",
+      "primary_objective": "School fees and retirement", "next_review_date": "2027-02-10" } },
+    { "firm_id": "firm_north", "crm_ref": "IO-55501", "fields": {
+      "marital_status": "Divorced", "number_of_dependants": 0, "employment_status": "Retired",
+      "occupation": "Retired teacher", "gross_annual_income": 28000, "monthly_essential_expenditure": 1600,
+      "target_retirement_age": 60, "attitude_to_risk": "Cautious", "capacity_for_loss": "Low",
+      "total_pension_value": 95000, "cash_savings": 35000, "mortgage_outstanding": 0,
+      "has_will": true, "smoker": false, "health_notes": "", "vulnerability_flag": false, "vulnerability_notes": "",
+      "primary_objective": "Sustainable income", "next_review_date": "2027-04-20" } }
+  ]
+}
